@@ -27,9 +27,8 @@
 ## 安装说明
 
 ### 环境要求
-- Python 3.7+
-- tkinter (通常随Python自带)
-- matplotlib
+- **轻量 CLI**: Python 3.7+ 标准库即可，不需要 tkinter 或 matplotlib
+- **桌面可视化界面**: tkinter（通常随 Python 自带）和 matplotlib
 
 ### 安装步骤
 
@@ -44,10 +43,27 @@ cd fried-chicken-manager
 pip install -r requirements.txt
 ```
 
-3. 运行程序
+3. 运行桌面可视化程序
 ```bash
 python chicken_manager.py
 ```
+
+### 无 GUI 轻量分析
+
+`chicken_cli.py` 将利润与敏感性计算从桌面界面和绘图库中拆分出来。它适用于服务器、旧电脑、容器或没有图形显示环境的场景，并且不会导入 tkinter 或 matplotlib。
+
+```bash
+# 以二线城市预设输出文本报告
+python chicken_cli.py
+
+# 输出可供其他脚本使用的 JSON，并附带 25 组敏感性场景
+python chicken_cli.py --city 三线城市 --format json --sensitivity
+
+# 覆盖预设参数；cost-rate 使用 0–1 的小数形式
+python chicken_cli.py --price 22 --orders 90 --cost-rate 0.38 --var-cost 2.5
+```
+
+轻量路径的输入校验会拒绝负成本、非正营业天数和超过 1 的成本比例，避免把无效参数静默带入利润结论。
 
 ## 使用指南
 
@@ -135,8 +151,10 @@ python chicken_manager.py
 
 ## 技术架构
 
-- **界面框架**: Tkinter
-- **数据可视化**: Matplotlib
+- **轻量计算核心**: Python 标准库（`analysis_core.py`）
+- **命令行接口**: Python 标准库 argparse 与 JSON
+- **可选界面框架**: Tkinter
+- **可选数据可视化**: Matplotlib
 - **数据存储**: JSON
 - **编程语言**: Python 3
 
@@ -144,11 +162,13 @@ python chicken_manager.py
 
 ```
 fried-chicken-manager/
-├── chicken_manager.py      # 主程序文件
-├── requirements.txt         # 依赖包列表
+├── analysis_core.py        # 无 GUI、无第三方依赖的利润与敏感性计算
+├── chicken_cli.py          # 轻量命令行入口
+├── chicken_manager.py      # 可选 Tkinter + Matplotlib 桌面界面
+├── requirements.txt        # 桌面图表可选依赖
+├── tests/                  # CLI 与计算核心回归测试
 ├── README.md               # 项目说明文档
-├── LICENSE                 # 开源许可证
-└── store_history.json      # 历史数据（运行后自动生成）
+└── LICENSE                 # 开源许可证
 ```
 
 ## 开发计划
@@ -176,7 +196,7 @@ fried-chicken-manager/
 ## 联系方式
 
 如有问题或建议，请通过以下方式联系：
-- 提交Issue: [GitHub Issues](https://github.com/YOUR_USERNAME/fried-chicken-manager/issues)
+- 提交Issue: [GitHub Issues](https://github.com/RussellCooper-DJZ/fried-chicken-manager/issues)
 - 邮件: your.email@example.com
 
 ## 致谢
